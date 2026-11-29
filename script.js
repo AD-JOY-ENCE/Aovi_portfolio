@@ -1,11 +1,49 @@
-// Keep projects mutually exclusive in browsers without grouped details support.
-const projects = Array.from(document.querySelectorAll('details.project'));
-
-for (const project of projects) {
-  project.addEventListener('toggle', () => {
-    if (!project.open) return;
-    for (const other of projects) {
-      if (other !== project) other.open = false;
-    }
-  });
-}
+'use strict';
+const owner = 'AD-JOY-ENCE';
+const email = 'joydey0905@gmail.com';
+const projects = [
+ ['Legal Copilot BD','legal-copilot-bd','AI / ML','React|FastAPI|Python','A contract reviewer for Bangladesh that checks suggested risks against uploaded contract text.','Each suggested risk carries a clause ID and a quotation. A validator checks the quotation and can repair a misplaced clause ID when the match is unique.','§'],
+ ['Swarm Lab','Swarm-Intelligence-Micro-bot-Pathing-Sandbox--An-UI-UX-project','Systems','JavaScript|Canvas 2D','A visual sandbox for exploring swarm intelligence and obstacle-aware pathfinding.','In ant colony mode, agents follow fading pheromone trails. In A* mode, the next step comes from a grid search around obstacles.','✳'],
+ ['StrideX','StrideX_Sneaker_Marketplace','Web','E-commerce|Web application','A sneaker marketplace project exploring online retail experiences.','Explore the source repository for implementation details.','SX'],
+ ['RUSH','RUSH--Mini-programming-language-Using-bison-flex','Systems','C|Flex|Bison','A mini programming language with arithmetic and conditional branches.','The scanner recognises numbers, operators and keywords. The parser evaluates arithmetic and simple integer branches.','{ }'],
+ ['Green Garden','Canteen-management-system-Green-Garden-','Database','SQL|ER modelling','A relational database project for the Green Garden canteen at DIU.','Order details connect orders to menu items; event bookings follow a separate path through branches and floors.','▦'],
+ ['Pharma Sync','Pharma-sync-Aovinondon','Web','Software project','A pharmacy-themed software project.','Explore the repository for the project source and implementation details.','Rx'],
+ ['Dog & Cat Classifier','Dog-and-Cat-classifier','AI / ML','Image classification','A machine learning project for distinguishing dog and cat images.','','AI'],
+ ['Handwritten Digit Identifier','KNN-Hand-written-Digit-identifier','AI / ML','KNN|Classification','A K-nearest-neighbours project for handwritten digit recognition.','','012'],
+ ['Happy & Sad Face Classification','Happy-and-Sad-face-classification','AI / ML','Image classification','An image classification experiment using happy and sad faces.','','◉'],
+ ['Hogwarts Express','Hogwarts-Express-Train-A-2D-Computer-Graphics-Simulation-Using-OpenGL','Systems','OpenGL|2D graphics','A two-dimensional train simulation using computer graphics.','','▰'],
+ ['Railway Reservation System','Railway-Reservation-System-OOP-Java','Systems','Java|OOP','An object-oriented railway reservation system project.','','→'],
+ ['DIU Delights','DIU_Delights---A-flower-selling-website','Web','Website','A flower-selling website project.','','✿'],
+ ['Computer Network Project','Computer-Network-Project','Systems','Networking','An academic project exploring computer networking.','','◎'],
+ ['Hands-on ML','Hands-on-Hands-ML','AI / ML','Machine learning','A collection of hands-on machine learning work.','','ML']
+].map(([title,slug,category,tags,description,detail,mark],i)=>({title,slug,category,tags:tags.split('|'),description,detail,mark,id:i+1}));
+const savedRepos = [...projects.map(p=>p.slug),'Python-Codes-Basic-to-intermediate','Beecrowd-100-problems-solution','StrideX-E-commerce-Sneaker-Store','Aovi_portfolio'];
+const $ = (selector,root=document)=>root.querySelector(selector);
+const make = (tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
+function external(text,url,cls=''){const a=make('a',cls,text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function repoUrl(slug){return `https://github.com/${owner}/${encodeURIComponent(slug)}`;}
+const nav=$('#nav'), menu=$('#menu'), theme=$('#theme');
+const pages=[...document.querySelectorAll('.page')], links=[...nav.querySelectorAll('a')];
+function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation');}
+function navigate(scroll=true){const hash=location.hash.slice(1);const selected=pages.find(p=>p.id===hash)||pages[0];pages.forEach(p=>p.hidden=p!==selected);links.forEach(a=>{if(a.hash==='#'+selected.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.title=selected.id==='home'?'Aovinondon Dey — Portfolio':`${selected.id[0].toUpperCase()+selected.id.slice(1)} — Aovinondon Dey`;closeMenu();if(scroll)window.scrollTo({top:0,behavior:'instant'});}
+menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');});
+window.addEventListener('hashchange',()=>navigate());document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){closeMenu();menu.focus();}});
+$('.skip').addEventListener('click',e=>{e.preventDefault();const current=pages.find(p=>!p.hidden);const heading=current.querySelector('h1');heading.tabIndex=-1;heading.focus();});
+function setTheme(value){document.documentElement.dataset.theme=value;theme.textContent=value==='dark'?'☼':'☾';theme.setAttribute('aria-label',`Switch to ${value==='dark'?'light':'dark'} theme`);try{localStorage.setItem('aovi-theme',value);}catch{}}
+let initial='dark';try{if(localStorage.getItem('aovi-theme')==='light')initial='light';}catch{}setTheme(initial);
+theme.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+const avatar=$('.portrait img');function avatarFallback(){avatar.hidden=true;}avatar.addEventListener('error',avatarFallback);if(avatar.complete&&!avatar.naturalWidth)avatarFallback();
+function art(p){const el=make('div','project-art');el.setAttribute('aria-hidden','true');el.append(make('span','art-mark',p.mark),make('span','art-id',`PROJECT / ${String(p.id).padStart(2,'0')}`));return el;}
+function tags(p){const el=make('div','tags');p.tags.forEach(t=>el.append(make('span','',t)));return el;}
+const dialog=$('#project-dialog');
+function showDetails(p){const el=$('#dialog-content');el.replaceChildren(art(p));const title=make('h2','',p.title);title.id='dialog-title';el.append(title,tags(p),make('p','',p.description));if(p.detail)el.append(make('p','detail-note',p.detail));el.append(external('View source on GitHub ↗',repoUrl(p.slug),'btn primary'));if(typeof dialog.showModal==='function')dialog.showModal();else window.open(repoUrl(p.slug),'_blank','noopener');}
+$('#close-dialog').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+function card(p){const el=make('article','project-card'),body=make('div','card-body'),bottom=make('div','card-links');const detail=make('button','','Details →');detail.type='button';detail.setAttribute('aria-label',`View details for ${p.title}`);detail.addEventListener('click',()=>showDetails(p));bottom.append(detail,external('GitHub ↗',repoUrl(p.slug)));body.append(make('span','index',p.category),make('h3','',p.title),make('p','',p.description),tags(p),bottom);el.append(art(p),body);return el;}
+$('#featured').replaceChildren(...projects.slice(0,3).map(card));
+let filter='All';const search=$('#search');function renderProjects(){const term=search.value.trim().toLowerCase();const list=projects.filter(p=>(filter==='All'||p.category===filter)&&[p.title,p.description,p.category,...p.tags].join(' ').toLowerCase().includes(term));$('#project-count').textContent=`${list.length} of ${projects.length} projects`;$('#project-grid').replaceChildren(...(list.length?list.map(card):[make('p','empty','No projects match your search. Try a different keyword or category.')]));}
+$('#filters').addEventListener('click',e=>{const btn=e.target.closest('button[data-filter]');if(!btn)return;filter=btn.dataset.filter;$('#filters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));renderProjects();});search.addEventListener('input',renderProjects);renderProjects();
+function renderRepos(list){const rows=list.map((repo,i)=>{const a=external('',repoUrl(repo.name),'repo-row');const title=make('div');title.append(make('strong','',repo.name));if(repo.language)title.append(make('small','',` · ${repo.language}`));a.append(make('span','',String(i+1).padStart(2,'0')),title,make('span','','↗'));return a;});$('#repo-list').replaceChildren(...rows);}
+renderRepos(savedRepos.map(name=>({name})));const refresh=$('#refresh'), repoStatus=$('#repo-status');refresh.addEventListener('click',async()=>{refresh.disabled=true;repoStatus.textContent='Loading GitHub…';try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);let result=[];try{for(let page=1;page<=10;page++){const response=await fetch(`https://api.github.com/users/${owner}/repos?per_page=100&sort=updated&page=${page}`,{signal:controller.signal});if(!response.ok)throw Error('GitHub API unavailable');const batch=await response.json();if(!Array.isArray(batch))throw Error('Invalid response');result.push(...batch);if(batch.length<100)break;}}finally{clearTimeout(timeout);}if(!result.length)throw Error('No repositories returned');renderRepos(result.filter(r=>typeof r.name==='string'));repoStatus.textContent=`${result.length} public repositories loaded`;}catch{repoStatus.textContent='Live list unavailable — showing saved/previous list.';}finally{refresh.disabled=false;}});
+const form=$('#contact-form'),status=$('#form-status');form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);const name=String(data.get('name')).trim(),sender=String(data.get('email')).trim(),subject=String(data.get('subject')).trim(),message=String(data.get('message')).trim();if(!name||!subject||!message){status.textContent='Please complete every field.';return;}const body=`${message}\n\nFrom: ${name}\nEmail: ${sender}`;if(e.submitter?.value==='gmail'){const params=new URLSearchParams({view:'cm',fs:'1',to:email,su:subject,body});window.open(`https://mail.google.com/mail/?${params}`,'_blank','noopener,noreferrer');status.textContent='Gmail draft requested. Review and send it in Gmail.';}else{location.href=`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;status.textContent='Email draft requested. Review and send it in your email app.';}});
+$('#copy-email').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(email);$('#copy-email').textContent='Email copied ✓';}catch{$('#copy-email').textContent='Copy manually: '+email;}});
+$('#year').textContent=new Date().getFullYear();navigate(false);
